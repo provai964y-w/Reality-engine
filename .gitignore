@@ -1,0 +1,5 @@
+*.o
+*.so
+*.dex
+build/
+__pycache__/

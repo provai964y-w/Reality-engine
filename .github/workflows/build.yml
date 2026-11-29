@@ -1,0 +1,44 @@
+name: Build Reality Viewport SO
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Clone Dear ImGui if missing
+        run: |
+          if [ ! -f third_party/imgui/imgui.h ]; then
+            mkdir -p third_party
+            git clone --depth 1 https://github.com/ocornut/imgui.git third_party/imgui
+          fi
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ libgles2-mesa-dev libegl1-mesa-dev
+
+      - name: Compile libreality_viewport.so
+        run: |
+          g++ -std=c++17 -fPIC -shared -O2 \
+            -Isrc -Ithird_party/imgui -Ithird_party/imgui/backends \
+            src/reality_viewport.cpp \
+            third_party/imgui/imgui.cpp \
+            third_party/imgui/imgui_draw.cpp \
+            third_party/imgui/imgui_tables.cpp \
+            third_party/imgui/imgui_widgets.cpp \
+            third_party/imgui/backends/imgui_impl_opengl3.cpp \
+            -lGLESv2 -lm \
+            -o libreality_viewport.so
+
+      - name: Upload .so artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: libreality_viewport-so
+          path: libreality_viewport.so
