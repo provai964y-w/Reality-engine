@@ -2,4 +2,6 @@
 *.so
 *.dex
 build/
+.gradle/
+local.properties
 __pycache__/
